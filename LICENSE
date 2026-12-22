@@ -1,9 +1,7 @@
 STORM project source code
 
-Copyright (C) 2026
+This project is an original JUCE-based synthesizer project. It does not include Vital source code or third-party commercial sample/preset libraries.
 
-This project is distributed under the GNU General Public License, version 3 or (at your option) any later version.
+JUCE is fetched from the official JUCE repository by CMake. JUCE is subject to its own licensing terms; review https://juce.com/legal/ before distributing binaries or source builds.
 
-You should have received a copy of the GNU General Public License along with this program. If not, see https://www.gnu.org/licenses/gpl-3.0.html.
-
-JUCE is a separate dependency and is subject to its own licensing terms. This file does not relicense JUCE.
+Unless otherwise stated in individual source files, the STORM-specific source code in this repository is provided under the GNU General Public License v3.0. A copy of the GPL-3.0 license is available at https://www.gnu.org/licenses/gpl-3.0.html.
