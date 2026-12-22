@@ -1,4 +1,5 @@
 #include "PluginEditor.h"
+#include <memory>
 
 StormAudioProcessorEditor::StormAudioProcessorEditor(StormAudioProcessor& p)
  : AudioProcessorEditor(&p), processor(p)
@@ -77,7 +78,7 @@ void StormAudioProcessorEditor::resized()
 {
     title.setBounds(30, 20, 840, 55);
     subtitle.setBounds(30, 76, 840, 25);
-    const int x0 = 48, y0 = 150, w = 195, h = 150, gap = 12;
+    const int x0 = 48, y0 = 150, w = 195, gap = 12;
     juce::Slider* sliders[] = { &attack, &decay, &sustain, &release,
                                 &cutoff, &resonance, &wave, &level };
     juce::Label* labels[] = { &attackLabel, &decayLabel, &sustainLabel, &releaseLabel,
@@ -96,17 +97,38 @@ void StormAudioProcessorEditor::resized()
 
 void StormAudioProcessorEditor::savePreset()
 {
-    juce::FileChooser chooser("Save STORM preset", juce::File::getSpecialLocation(juce::File::userDocumentsDirectory), "*.rlt");
-    if (chooser.browseForFileToSave(true))
-    {
-        auto f = chooser.getResult().withFileExtension("rlt");
-        processor.savePreset(f);
-    }
+    // FileChooser must remain alive until its asynchronous callback completes.
+    auto chooser = std::make_shared<juce::FileChooser>(
+        "Save STORM preset",
+        juce::File::getSpecialLocation(juce::File::userDocumentsDirectory),
+        "*.rlt");
+
+    chooser->launchAsync(
+        juce::FileBrowserComponent::saveMode |
+        juce::FileBrowserComponent::canSelectFiles,
+        [this, chooser](const juce::FileChooser& fileChooser)
+        {
+            auto file = fileChooser.getResult();
+            if (file != juce::File{})
+                processor.savePreset(file.withFileExtension("rlt"));
+        });
 }
 
 void StormAudioProcessorEditor::loadPreset()
 {
-    juce::FileChooser chooser("Load STORM preset", juce::File::getSpecialLocation(juce::File::userDocumentsDirectory), "*.rlt");
-    if (chooser.browseForFileToOpen())
-        processor.loadPreset(chooser.getResult());
+    // Keep the chooser alive until the user selects a file or cancels.
+    auto chooser = std::make_shared<juce::FileChooser>(
+        "Load STORM preset",
+        juce::File::getSpecialLocation(juce::File::userDocumentsDirectory),
+        "*.rlt");
+
+    chooser->launchAsync(
+        juce::FileBrowserComponent::openMode |
+        juce::FileBrowserComponent::canSelectFiles,
+        [this, chooser](const juce::FileChooser& fileChooser)
+        {
+            const auto file = fileChooser.getResult();
+            if (file.existsAsFile())
+                processor.loadPreset(file);
+        });
 }
